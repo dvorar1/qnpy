@@ -1,0 +1,132 @@
+# Example of a QnAnalysis setup translated to qnpy (CBM FSD, DCM-SMM Au+Au 11A GeV).
+#
+#   qnpy run examples/qn_from_qnanalysis.yaml -n 10000
+#
+# Input: merged AnalysisTree (branch FsdHits_SimParticles = hits + MC info of the matched particle as hit fields).
+# A cut "range: [a, b]" in QnAnalysis means a <= x <= b (both limits included) -- translated the same way.
+# Left out: Q-vector Q_psi_sim_fragment (fields pid / mother_id / rapidity / SimParticles_charge2 are not
+# in the files).
+
+input: /path/to/merged/*.merged.root
+tree: rTree
+output: out/from_qnanalysis
+
+event:
+  b: SimEventHeader/b
+  psi_rp: SimEventHeader/psi_RP
+event-cut: 0 <= SimEventHeader/b < 10      # QnAnalysis drops events outside the correction axis in b
+
+corrections: [recentering, twist-and-rescale]
+correction-bins: {b: [0, 2, 4, 5, 6, 7, 8, 9, 10]}
+
+# common parts
+_u: &u
+  branch: FsdHits_SimParticles
+  phi: SimParticles_phi
+  axes:
+    eta: {var: SimParticles_eta, edges: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    rapidity: {var: SimParticles_rapidity, lo: 0, hi: 3.2, nb: 16}
+    pT: {var: SimParticles_pT, edges: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.3, 1.6]}
+
+qvectors:
+  # --- observed particles (differential in eta x y x pT) ---
+  u_psi_pion_uni:
+    <<: *u
+    cut: SimParticles_pid == 211 and SimParticles_mother_id == -1
+  u_psi_proton_uni:
+    <<: *u
+    cut: SimParticles_pid == 2212 and SimParticles_mother_id == -1
+  u_psi_pion_08_12:
+    branch: FsdHits_SimParticles
+    phi: SimParticles_phi
+    cut: >-
+      SimParticles_pid == 211 and SimParticles_mother_id == -1
+      and 2.4 <= SimParticles_rapidity <= 2.8 and 0.05 <= SimParticles_pT <= 1.4
+
+  # --- FSD hits, identification by dE/dx, angle phi_proton40 ---
+  Q_psi_fsd_hit_in_dedx:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: 0.0025 <= dEdx <= 0.009 and 0 <= z <= 1400 and 0 <= dist_middle_proton_r_40 <= 14
+  Q_psi_fsd_hit_mid_dedx:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: 0.0025 <= dEdx <= 0.009 and 0 <= z <= 1400 and 14 <= dist_middle_proton_r_40 <= 24
+  Q_psi_fsd_hit_out_dedx:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: 0.0025 <= dEdx <= 0.009 and 0 <= z <= 1400 and 24 <= dist_middle_proton_r_40 <= 40
+  Q_psi_fsd_hit_dedx:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: 0.0025 <= dEdx <= 0.009 and 0 <= z <= 1400 and 0 <= dist_middle_proton_r_40 <= 40
+
+  # --- FSD hits, MC identification (primary protons) ---
+  Q_psi_fsd_hit_in_MC:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: SimParticles_pid == 2212 and SimParticles_mother_id == -1 and 0 <= dist_middle_proton_r_40 <= 14 and 0 <= z <= 1400
+  Q_psi_fsd_hit_mid_MC:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: SimParticles_pid == 2212 and SimParticles_mother_id == -1 and 14 <= dist_middle_proton_r_40 <= 24 and 0 <= z <= 1400
+  Q_psi_fsd_hit_out_MC:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: SimParticles_pid == 2212 and SimParticles_mother_id == -1 and 24 <= dist_middle_proton_r_40 <= 40 and 0 <= z <= 1400
+  Q_psi_fsd_hit_MC:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: SimParticles_pid == 2212 and SimParticles_mother_id == -1 and 0 <= dist_middle_proton_r_40 <= 40 and 0 <= z <= 1400
+
+  # --- MC protons in (y, pT) windows ---
+  Q_psi_fsd_hit_sim_angle:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: &sim_proton_all >-
+      SimParticles_pid == 2212 and SimParticles_mother_id == -1
+      and 2.42 <= SimParticles_rapidity <= 3.51 and 0.06 <= SimParticles_pT <= 0.37
+  Q_psi_fsd_hit_sim:
+    branch: FsdHits_SimParticles
+    phi: SimParticles_phi
+    cut: *sim_proton_all
+  Q_psi_sim_in:
+    branch: FsdHits_SimParticles
+    phi: SimParticles_phi
+    cut: >-
+      SimParticles_pid == 2212 and SimParticles_mother_id == -1
+      and 2.95 <= SimParticles_rapidity <= 3.50 and 0.05 <= SimParticles_pT <= 0.15
+  Q_psi_sim_mid:
+    branch: FsdHits_SimParticles
+    phi: SimParticles_phi
+    cut: >-
+      SimParticles_pid == 2212 and SimParticles_mother_id == -1
+      and 2.87 <= SimParticles_rapidity <= 3.46 and 0.15 <= SimParticles_pT <= 0.22
+  Q_psi_sim_out:
+    branch: FsdHits_SimParticles
+    phi: SimParticles_phi
+    cut: >-
+      SimParticles_pid == 2212 and SimParticles_mother_id == -1
+      and 2.69 <= SimParticles_rapidity <= 3.43 and 0.22 <= SimParticles_pT <= 0.38
+
+  # --- fragments (dE/dx), weight dEdx ---
+  Q_psi_fsd_hit_fragment_dedx:
+    branch: FsdHits_SimParticles
+    phi: phi_proton30
+    weight: dEdx
+    cut: dEdx >= 0.012 and 0 <= dist_middle_proton_r_30 <= 40
+
+  # --- true reaction plane ---
+  R_psi:
+    psi: SimEventHeader/psi_RP
+    corrections: [recentering, twist-and-rescale]
+
+correlations:
+  bins: {b: [0, 2, 4, 5, 6, 7, 8, 9, 10]}
+  samples: 50
+  pairs:
+    - [u_psi_*_uni, [R_psi, "Q_psi_fsd_hit_*_MC", "Q_psi_fsd_hit_*_dedx", "Q_psi_sim_*"]]   # u x Q
+    - ["Q_psi_*", ["Q_psi_*", R_psi, u_psi_pion_08_12]]                                     # Q x Q, Q x R
+  methods: [sp, ep]            # x1/y1 and cos1/sin1 as in QnAnalysis
+  steps: [plain, default]      # default = rescaled (as PLAIN and RESCALED in QnAnalysis)
+  weights: sumw                # = 'weight: sumw' in QnAnalysis (weight = product of the sums of weights of the Q-vectors)

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qnpy"
+version = "0.1.0"
+description = "Q-vector flow analysis of AnalysisTree files in Python (uproot + awkward)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy", "awkward>=2", "uproot>=5", "pyyaml", "pandas", "pyarrow", "matplotlib"]
+
+[project.scripts]
+qnpy = "qnpy.__main__:main"
+
+[tool.setuptools]
+packages = ["qnpy"]

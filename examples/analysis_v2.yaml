@@ -1,0 +1,32 @@
+# v1 and v2 with the SP and EP methods:   qnpy analyze examples/analysis_v2.yaml -i out/toy -o out/toy/v2
+#   v2(u, a, b, Ra, Rb) = v2 from two 1st-harmonic planes (mixed harmonics, spectators)
+#   v2_rp(u, psi)       = 2 <u_2 Q_2,psi>
+
+correlations: out/fsd_mc
+output: out/fsd_mc/v2
+comps: [x, y, xy]
+keep: [b]
+select: {pT: [0, 1.6], rapidity: [1.4, 2.4]}
+
+results:
+  # resolution (SP) and v1, v2
+  R_in:      res_4sub(fsd_in,  t_proton, fsd_mid, fsd_out)
+  R_mid:     res_4sub(fsd_mid, t_proton, fsd_in,  fsd_out)
+  R_out:     res_4sub(fsd_out, t_proton, fsd_in,  fsd_mid)
+  v1_true:   v1(u_pion, psi_rp)
+  v1_sp:     v1(u_pion, fsd_in, R_in)
+  v2_rp:     v2_rp(u_pion, psi_rp)                    # 2nd harmonic of the true RP
+  v2_rp1:    v2(u_pion, psi_rp, psi_rp)               # mixed harmonics with the true RP
+  v2_sp:     v2(u_pion, fsd_in, fsd_out, R_in, R_out)
+  v2_sp_im:  v2(u_pion, fsd_in, fsd_mid, R_in, R_mid)
+
+  # the same with the EP method (Q -> cos, sin)
+  R_in_ep:   {expr: "res_4sub(fsd_in,  t_proton, fsd_mid, fsd_out)", method: ep}
+  R_out_ep:  {expr: "res_4sub(fsd_out, t_proton, fsd_in,  fsd_mid)", method: ep}
+  v1_ep:     {expr: "v1(u_pion, fsd_in, R_in_ep)", method: ep}
+  v2_ep:     {expr: "v2(u_pion, fsd_in, fsd_out, R_in_ep, R_out_ep)", method: ep}
+
+  ratio_v1_sp: v1_sp / v1_true
+  ratio_v1_ep: v1_ep / v1_true
+  ratio_v2_sp: v2_sp / v2_rp
+  ratio_v2_ep: v2_ep / v2_rp

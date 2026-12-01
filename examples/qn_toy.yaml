@@ -1,0 +1,61 @@
+# Toy MC with the AnalysisTree structure (FsdHits, SimParticles, matching) and known v1. Test: qnpy run examples/qn_toy.yaml
+#
+# Variable = Branch/field (SimParticles/pT, SimEventHeader/b) or just field (= field of the Q-vector's branch).
+# Cut / angle / weight = any expression: and, or, not, in, 0 < r < 20, abs(), sqrt(), atan2(), ...
+# SimParticles/... for FsdHits = value of the matched particle (FsdHits2SimParticles);
+# a hit without a match never passes a cut on SimParticles.
+
+input: toy
+events: 20000
+output: out/toy
+
+event:
+  b: SimEventHeader/b
+  psi_rp: SimEventHeader/psi_RP
+event-cut: SimEventHeader/b < 16
+
+corrections: [recentering, twist-and-rescale]
+correction-bins: {b: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16]}
+
+qvectors:
+  u_pion:
+    branch: SimParticles
+    cut: abs(pid) == 211 and mother_id == -1
+    corrections: []
+    harmonics: [1, 2]                  # 2 for v2
+    axes:
+      pT: [0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0]
+      rapidity: {lo: 0.4, hi: 3.0, nb: 13}
+
+  fsd_in:
+    branch: FsdHits
+    weight: signal
+    cut: r < 20 and SimParticles/mother_id == -1
+  fsd_mid:
+    branch: FsdHits
+    weight: signal
+    cut: 20 <= r < 40 and SimParticles/mother_id == -1
+  fsd_out:
+    branch: FsdHits
+    weight: signal
+    cut: r >= 40 and SimParticles/mother_id == -1
+
+  t_proton:
+    branch: SimParticles
+    cut: pid == 2212 and mother_id == -1 and 2.0 < rapidity < 2.6
+
+  psi_rp:
+    psi: SimEventHeader/psi_RP
+    harmonics: [1, 2]
+
+correlations:
+  bins: {b: [2, 3, 4, 5, 6, 7, 8, 9]}
+  samples: 50
+  methods: [sp, ep]                    # pairs: xx yy xy yx + EP (cos/sin)
+  combos:                              # more Q-vectors / higher harmonics (v2)
+    - q: [u_pion, [fsd_in, fsd_mid], [fsd_mid, fsd_out]]
+      comps: [x2x1x1, x2y1y1, y2x1y1, y2y1x1, x2c1c1, x2s1s1, y2c1s1, y2s1c1]
+    - q: [u_pion, psi_rp, psi_rp]
+      comps: [x2x1x1, x2y1y1, y2x1y1, y2y1x1]
+    - q: [u_pion, psi_rp]
+      comps: [x2x2, y2y2]

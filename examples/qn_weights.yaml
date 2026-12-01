@@ -1,0 +1,63 @@
+# Comparison of correlation weighting schemes (same input as qn_from_qnanalysis.yaml).
+# u_pion is integrated over the selection (pions, MC id, 1.4 <= y <= 2.4, 0 <= pT <= 1.6);
+# for v1(b) this is the same as a projection over the differential bins.
+#
+# Run `qnpy correlate` once per scheme, changing `weights:` (and the output directory):
+#   weights: sumw          -- as the old QnAnalysis (product of the sums of weights of all Q-vectors)
+#   weights: multiplicity  -- <u Q> weighted by the number of pions, reference correlations 1 per event
+#   weights: ones          -- every event counts once
+
+input: /path/to/merged/*.merged.root
+tree: rTree
+step-size: 50 MB            # smaller read blocks: reading a whole file at once needs ~3.7 GB
+output: out/weights
+
+event:
+  b: SimEventHeader/b
+  psi_rp: SimEventHeader/psi_RP
+event-cut: 0 <= SimEventHeader/b < 10
+
+corrections: [recentering, twist-and-rescale]
+correction-bins: {b: [0, 2, 4, 5, 6, 7, 8, 9, 10]}
+
+qvectors:
+  u_pion:
+    branch: FsdHits_SimParticles
+    phi: SimParticles_phi
+    cut: >-
+      SimParticles_pid == 211 and SimParticles_mother_id == -1
+      and 1.4 <= SimParticles_rapidity < 2.4 and 0 <= SimParticles_pT < 1.6 and 0 <= SimParticles_eta < 10
+
+  # A, B, C: FSD hits, MC identification (primary protons)
+  fsd_in:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: SimParticles_pid == 2212 and SimParticles_mother_id == -1 and 0 <= dist_middle_proton_r_40 <= 14 and 0 <= z <= 1400
+  fsd_mid:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: SimParticles_pid == 2212 and SimParticles_mother_id == -1 and 14 <= dist_middle_proton_r_40 <= 24 and 0 <= z <= 1400
+  fsd_out:
+    branch: FsdHits_SimParticles
+    phi: phi_proton40
+    cut: SimParticles_pid == 2212 and SimParticles_mother_id == -1 and 24 <= dist_middle_proton_r_40 <= 40 and 0 <= z <= 1400
+
+  # T: pions 2.4 <= y <= 2.8 (u_psi_pion_08_12 in the old config)
+  t_pion:
+    branch: FsdHits_SimParticles
+    phi: SimParticles_phi
+    cut: >-
+      SimParticles_pid == 211 and SimParticles_mother_id == -1
+      and 2.4 <= SimParticles_rapidity <= 2.8 and 0.05 <= SimParticles_pT <= 1.4
+
+  R_psi:
+    psi: SimEventHeader/psi_RP
+    corrections: [recentering, twist-and-rescale]
+
+correlations:
+  bins: {b: [2, 3, 4, 5, 6, 7, 8, 9]}
+  samples: 50
+  steps: [default]
+  methods: [sp]
+  weights: multiplicity  # or sumw / ones
+  observables: [u_pion]  # u_pion is integrated (no axes) -> mark it explicitly

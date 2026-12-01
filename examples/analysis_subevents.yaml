@@ -1,0 +1,36 @@
+# 4-sub resolution and v1 for all three FSD subevents (IN / MID / OUT) + comparison with the true RP.
+#   qnpy analyze examples/analysis_subevents.yaml -i out/toy -o out/toy/subevents
+
+correlations: out/fsd_mc
+output: out/fsd_mc/subevents
+comps: [x, y, xy]
+keep: [b]
+select: {pT: [0, 1.6], rapidity: [1.4, 2.4]}
+
+results:
+  # resolution of T from different pairs of FSD subevents (should agree)
+  R_T_midout: res_3sub(t_proton, fsd_mid, fsd_out)
+  R_T_inout:  res_3sub(t_proton, fsd_in,  fsd_out)
+  R_T_inmid:  res_3sub(t_proton, fsd_in,  fsd_mid)
+  R_T_mc:     res_mc(t_proton, psi_rp)
+
+  # 4-sub resolution of the FSD subevents
+  R_in_4sub:  res_4sub(fsd_in,  t_proton, fsd_mid, fsd_out)
+  R_mid_4sub: res_4sub(fsd_mid, t_proton, fsd_in,  fsd_out)
+  R_out_4sub: res_4sub(fsd_out, t_proton, fsd_in,  fsd_mid)
+
+  # truth (MC reaction plane)
+  R_in_mc:  res_mc(fsd_in,  psi_rp)
+  R_mid_mc: res_mc(fsd_mid, psi_rp)
+  R_out_mc: res_mc(fsd_out, psi_rp)
+
+  # pion v1
+  v1_true:     v1(u_pion, psi_rp)
+  v1_4sub_in:  v1(u_pion, fsd_in,  R_in_4sub)
+  v1_4sub_mid: v1(u_pion, fsd_mid, R_mid_4sub)
+  v1_4sub_out: v1(u_pion, fsd_out, R_out_4sub)
+
+  # ratios
+  ratio_in:  v1_4sub_in  / v1_true
+  ratio_mid: v1_4sub_mid / v1_true
+  ratio_out: v1_4sub_out / v1_true

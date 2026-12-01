@@ -7,6 +7,8 @@ name = "qnpy"
 version = "0.1.0"
 description = "Q-vector flow analysis of AnalysisTree files in Python (uproot + awkward)"
 readme = "README.md"
+license = {text = "GPL-3.0-or-later"}
+classifiers = ["License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)", "Programming Language :: Python :: 3", "Topic :: Scientific/Engineering :: Physics"]
 requires-python = ">=3.9"
 dependencies = ["numpy", "awkward>=2", "uproot>=5", "pyyaml", "pandas", "pyarrow", "matplotlib"]
 

@@ -359,3 +359,9 @@ A complete translated config is [examples/qn_from_qnanalysis.yaml](examples/qn_f
 | `analysis.py` | results (R, v1, v2, ...) from the correlation DataFrame |
 | `stat.py` | binned value with bootstrap samples (arithmetic, integration, DataFrame conversion) |
 | `toy.py` | toy Monte Carlo with the AnalysisTree structure |
+
+## License
+
+qnpy is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. See [LICENSE](LICENSE).
